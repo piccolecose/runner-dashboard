@@ -1,0 +1,825 @@
+/* Turbo Technologies — reference component stylesheet
+ *
+ * Hand-written (unlike tokens.css, which is generated). Implements the
+ * contracts in design/components.md using only semantic tokens, so a product
+ * can adopt it wholesale, fork it, or read it as a specification.
+ *
+ * Requires tokens.css.
+ *
+ * Deliberately plain CSS with no build step, no nesting, and no preprocessor:
+ * this file should still work in 2036.
+ */
+
+/* ------------------------------------------------------------------ reset */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  font-family: var(--tt-font-sans);
+}
+
+body {
+  background: var(--tt-color-bg);
+  color: var(--tt-color-text-primary);
+  font-size: var(--tt-text-14);
+  line-height: var(--tt-leading-14);
+  -webkit-font-smoothing: antialiased;
+}
+
+img, svg, video { display: block; max-width: 100%; }
+input, button, textarea, select { font: inherit; color: inherit; }
+
+/* One focus treatment, everywhere. Never removed — design/components.md. */
+:focus-visible {
+  outline: 2px solid var(--tt-color-focus);
+  outline-offset: 2px;
+  border-radius: var(--tt-radius-sm);
+}
+:focus:not(:focus-visible) { outline: none; }
+
+/* ------------------------------------------------------------- typography */
+
+h1, h2, h3, h4 {
+  font-weight: var(--tt-weight-semibold);
+  color: var(--tt-color-text-primary);
+  text-wrap: balance;
+}
+/* More space above than below, so a heading binds to what it introduces. */
+h1 { font-size: var(--tt-text-32); line-height: var(--tt-leading-32); letter-spacing: var(--tt-tracking-tight); margin-block: 0 var(--tt-space-4); }
+h2 { font-size: var(--tt-text-26); line-height: var(--tt-leading-26); letter-spacing: var(--tt-tracking-tight); margin-block: var(--tt-space-10) var(--tt-space-4); }
+h3 { font-size: var(--tt-text-21); line-height: var(--tt-leading-21); letter-spacing: var(--tt-tracking-snug); margin-block: var(--tt-space-8) var(--tt-space-3); }
+h4 { font-size: var(--tt-text-16); line-height: var(--tt-leading-16); margin-block: var(--tt-space-6) var(--tt-space-2); }
+
+p, ul, ol { margin-block: 0 var(--tt-space-4); }
+ul, ol { padding-inline-start: var(--tt-space-5); }
+li { margin-block-end: var(--tt-space-2); }
+
+/* Links in prose are always underlined. The accent clears the colour-difference
+   target in light mode, but recognisable links beat subtle links, especially in
+   long docs and copied product manuals. */
+a {
+  color: var(--tt-color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+/* Navigation, buttons and cards may drop the underline — there, position and
+   shape already distinguish the target. */
+.tt-nav a, .tt-btn, .tt-mark, .tt-card a, .foot__list a { text-decoration: none; }
+a:hover { color: var(--tt-color-accent-hover); }
+
+small { font-size: var(--tt-text-12); color: var(--tt-color-text-muted); }
+
+code, kbd, samp {
+  font-family: var(--tt-font-mono);
+  font-size: 0.9em;
+}
+:not(pre) > code {
+  background: var(--tt-color-bg-muted);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-sm);
+  padding: 1px var(--tt-space-1);
+}
+
+/* Grotesk display. Marketing and editorial ONLY — never product UI, never below
+   32px (TYPE-1, TYPE-2). Scoped by class rather than by element so it can't leak
+   into an app. 700 rather than 600: at 56px+ a grotesk at 600 goes limp. */
+.tt-display {
+  font-family: var(--tt-font-display);
+  font-weight: var(--tt-weight-bold);
+  letter-spacing: var(--tt-tracking-display);
+  text-wrap: balance;
+}
+.tt-display--hero { font-size: var(--tt-text-72); line-height: var(--tt-leading-72); }
+.tt-display--lg   { font-size: var(--tt-text-56); line-height: var(--tt-leading-56); }
+.tt-display--md   { font-size: var(--tt-text-32); line-height: var(--tt-leading-32); }
+
+/* The hero steps down rather than scaling awkwardly across every breakpoint. */
+@media (max-width: 900px) {
+  .tt-display--hero { font-size: var(--tt-text-56); line-height: var(--tt-leading-56); }
+}
+@media (max-width: 600px) {
+  .tt-display--hero,
+  .tt-display--lg { font-size: var(--tt-text-40); line-height: var(--tt-leading-40); }
+}
+
+.tt-prose { max-width: var(--tt-layout-measure); font-size: var(--tt-text-16); line-height: var(--tt-leading-16); }
+.tt-muted { color: var(--tt-color-text-muted); }
+.tt-numeric { font-variant-numeric: tabular-nums; }
+.tt-label {
+  font-size: var(--tt-text-12);
+  font-weight: var(--tt-weight-medium);
+  letter-spacing: var(--tt-tracking-wide);
+  text-transform: uppercase;
+  color: var(--tt-color-text-muted);
+}
+
+/* ------------------------------------------------------------------- mark */
+
+.tt-mark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5em;
+  font-weight: var(--tt-weight-semibold);
+  letter-spacing: var(--tt-tracking-snug);
+  color: var(--tt-color-text-primary);
+  text-decoration: none;
+}
+.tt-mark:hover { color: var(--tt-color-text-primary); }
+.tt-mark__glyph {
+  /* Prefer a text-presentation glyph before the system emoji font. */
+  font-family: "Public Sans", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif;
+  color: var(--tt-color-mark);
+}
+/* Site header. The mark inheriting body size makes it read as a footnote —
+   at 18px it reads as the thing that owns the page. */
+.tt-mark--lg { font-size: var(--tt-text-18); }
+.tt-mark--lg .tt-mark__glyph { font-size: var(--tt-text-21); }
+
+/* --------------------------------------------------------- page texture */
+
+/* Turbo trace texture. A repeating SVG shape, not a gradient — it reads as
+   graph paper / an instrument panel and gives every product a quiet shared
+   Turbo signal without forcing identical hero art.
+   Deliberately static: ambient motion is banned (design/motion.md), and a
+   moving background is the fastest-dating decoration there is. */
+.tt-texture {
+  position: relative;
+  background-color: var(--tt-color-canvas);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Cpath d='M48 0H0v48' fill='none' stroke='%23c2410c' stroke-opacity='.14' stroke-width='1'/%3E%3Cpath d='M0 0h1v1H0z' fill='%23ff6a00' fill-opacity='.24'/%3E%3C/svg%3E");
+  background-position: center top;
+}
+/* The grid fades out before the content ends, so it reads as a ground the page
+   sits on rather than a pattern printed over everything. mask, not a gradient
+   fill — nothing paints a colour ramp. */
+.tt-texture::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tt-color-canvas);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 92%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 92%);
+  pointer-events: none;
+}
+.tt-texture > * { position: relative; }
+
+/* ---------------------------------------------------------------- panels */
+
+/* Sections as inset rounded panels rather than full-bleed bands butted edge to
+   edge. The straight full-width seam between two bands is what reads as
+   "rectangle, rectangle, rectangle" — a panel has corners, so the eye sees a
+   discrete object instead of another stripe.
+   radius-xl (24px) is page-scale only. It looks like it breaks the
+   no-large-radii rule and doesn't: 24px on a 1120px panel subtends less than
+   6px on a 36px button. See tokens.json radius.$note. */
+.tt-panel {
+  /* Every section is exactly this wide. A panel changes its FILL, never its
+     width — mismatched section widths are read as sloppiness long before
+     anyone can name why. Content that wants to be narrower constrains its own
+     text (.tt-measure), it does not shrink the panel. */
+  max-width: var(--tt-layout-content-max);
+  margin-inline: auto;
+  margin-block-end: var(--tt-space-5);
+  border-radius: var(--tt-radius-xl);
+  padding: var(--tt-space-16) var(--tt-space-12);
+  background: var(--tt-color-bg);
+  border: 1px solid var(--tt-color-border);
+}
+/* The default. A filled panel is the exception, used only where a section has
+   no internal card structure of its own — otherwise you get cards inside
+   panels inside bands and the page turns to mush. */
+.tt-panel--plain { background: transparent; border-color: transparent; }
+.tt-panel--tight { padding-block: var(--tt-space-12); }
+
+/* Constrains TEXT inside a full-width panel. Never applied to the panel. */
+.tt-measure { max-width: 42rem; }
+.tt-measure--center { max-width: 42rem; margin-inline: auto; text-align: center; }
+
+@media (max-width: 860px) {
+  .tt-panel {
+    margin-inline: var(--tt-space-3);
+    padding: var(--tt-space-10) var(--tt-space-5);
+    border-radius: var(--tt-radius-lg);
+  }
+}
+
+/* ------------------------------------------------------------- dark band */
+
+/* One reversed-out section per page. This is the page's anchor: after three
+   light sections the eye needs somewhere to land, and a dark band does more for
+   perceived hierarchy than any amount of heading-size tuning.
+   Once per page — twice and it's a stripe pattern, not an anchor.
+
+   IMPORTANT: this re-scopes the semantic TOKENS rather than overriding specific
+   classes. The first version overrode .tt-muted, small and the headings, and
+   shipped a 2.05:1 failure the moment a page used any other class that reads
+   --tt-color-text-secondary. Re-scoping means every component dropped in here
+   just works, including ones that don't exist yet. Do it this way. */
+.tt-band-dark {
+  --tt-color-text-primary:   var(--tt-color-inverse-text);
+  --tt-color-text-secondary: var(--tt-color-inverse-secondary);
+  --tt-color-text-muted:     var(--tt-color-inverse-muted);
+  --tt-color-border:         var(--tt-color-inverse-border);
+  --tt-color-border-strong:  var(--tt-color-inverse-muted);
+  --tt-color-accent:         var(--tt-color-inverse-accent);
+  --tt-color-accent-hover:   var(--tt-color-inverse-text);
+  --tt-color-surface:        var(--tt-color-inverse-bg);
+  --tt-color-bg-muted:       var(--tt-color-inverse-border);
+
+  border-color: var(--tt-color-inverse-bg);
+  background: var(--tt-color-inverse-bg);
+  color: var(--tt-color-inverse-text);
+}
+
+/* ------------------------------------------------------- section layouts */
+
+/* Three compositions, alternated down the page. A page where every section is
+   heading-then-content at full width reads as a template regardless of how good
+   the individual sections are — the rhythm is the tell. */
+
+/* Heading parked left, content right. Gives the eye a fixed column to return
+   to and halves the vertical run of the section. */
+.tt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--tt-space-12);
+  align-items: start;
+}
+.tt-split__aside { position: sticky; top: var(--tt-space-16); }
+@media (max-width: 860px) {
+  .tt-split { grid-template-columns: 1fr; gap: var(--tt-space-6); }
+  .tt-split__aside { position: static; }
+}
+
+/* Narrow and centred. Used once, for the section that is an argument rather
+   than a list. */
+/* Deprecated: shrank the panel and broke the shared width. Use .tt-measure or
+   .tt-measure--center on the CONTENT instead. */
+.tt-narrow { max-width: 40rem; margin-inline: auto; text-align: center; }
+
+/* Content that breaks out past its container — the screenshot, a wide table.
+   Overlapping a band boundary is what stops the page reading as stacked
+   rectangles. */
+.tt-bleed { margin-inline: calc(var(--tt-space-8) * -1); }
+.tt-overlap { margin-block-end: calc(var(--tt-space-16) * -1); position: relative; z-index: 1; }
+@media (max-width: 860px) { .tt-bleed { margin-inline: 0; } }
+
+/* ------------------------------------------------------------ bento grid */
+
+/* An asymmetric grid, used once per page at most. Breaks the single-column
+   left-aligned rhythm without becoming a layout gimmick — see components.md.
+   Cells are real content, never filler to complete the shape. */
+.tt-bento { display: grid; gap: var(--tt-space-4); grid-template-columns: repeat(3, 1fr); }
+.tt-bento > * {
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-lg);
+  padding: var(--tt-space-6);
+}
+.tt-bento__wide { grid-column: span 2; }
+.tt-bento__tall { grid-row: span 2; }
+.tt-bento h3 { margin-block: var(--tt-space-4) var(--tt-space-2); font-size: var(--tt-text-18); }
+.tt-bento p  { margin: 0; color: var(--tt-color-text-secondary); }
+@media (max-width: 900px) { .tt-bento { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) {
+  .tt-bento { grid-template-columns: 1fr; }
+  .tt-bento__wide, .tt-bento__tall { grid-column: auto; grid-row: auto; }
+}
+
+/* ---------------------------------------------------------------- buttons */
+
+.tt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tt-space-2);
+  height: var(--tt-size-control);
+  padding-inline: var(--tt-space-4);
+  border: 1px solid transparent;
+  /* Controls are crisper than containers: 4px on a 36px button is optically
+     equal to 6px on a card. Equal radii make small elements look softer than
+     large ones, which is the default-web-app look we're avoiding. */
+  border-radius: var(--tt-radius-full);
+  font-size: var(--tt-text-14);
+  font-weight: var(--tt-weight-medium);
+  letter-spacing: var(--tt-tracking-snug);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--tt-duration-fast) var(--tt-ease-standard),
+              border-color     var(--tt-duration-fast) var(--tt-ease-standard),
+              transform        var(--tt-duration-fast) var(--tt-ease-standard);
+}
+/* Tactility: the control moves under the press. */
+.tt-btn:active { transform: translateY(1px); }
+
+.tt-btn[disabled], .tt-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.tt-btn--primary {
+  background: var(--tt-color-accent-strong);
+  color: var(--tt-color-on-accent);
+}
+.tt-btn--primary:hover:not([disabled]) { background: var(--tt-color-accent-hover); color: var(--tt-color-on-accent); }
+
+/* Filled, not outlined. An outlined button on a white page is a suggestion;
+   a filled one is a control. This is the most common reason secondary actions
+   go unnoticed. */
+.tt-btn--secondary {
+  background: var(--tt-color-bg-muted);
+  border-color: var(--tt-color-border-strong);
+  color: var(--tt-color-text-primary);
+}
+.tt-btn--secondary:hover:not([disabled]) { background: var(--tt-color-bg-emphasis); border-color: var(--tt-color-border-interactive); color: var(--tt-color-text-primary); }
+
+.tt-btn--ghost { background: transparent; color: var(--tt-color-text-secondary); }
+.tt-btn--ghost:hover:not([disabled]) { background: var(--tt-color-surface-hover); color: var(--tt-color-text-primary); }
+
+.tt-btn--danger { background: var(--tt-color-danger); color: var(--tt-color-on-danger); }
+.tt-btn--danger:hover:not([disabled]) { background: var(--tt-color-danger-hover); color: var(--tt-color-on-danger); }
+
+/* There is no fourth variant. Three tiers, nothing else. Product sites can vary
+   hero treatments, but interaction still uses one emphasis ladder. */
+
+/* On porcelain canvas the secondary inverts: a white fill is more visible than
+   a grey one. Transparent fills were tried and read as invisible — a filled
+   control is the point. */
+.tt-canvas .tt-btn--secondary,
+.tt-btn--secondary.on-canvas {
+  background: var(--tt-color-bg);
+  border-color: var(--tt-color-canvas-border);
+}
+.tt-canvas .tt-btn--secondary:hover:not([disabled]),
+.tt-btn--secondary.on-canvas:hover:not([disabled]) {
+  background: var(--tt-color-canvas-subtle);
+  border-color: var(--tt-color-text-muted);
+}
+
+.tt-btn--sm { height: var(--tt-size-control-sm); padding-inline: var(--tt-space-3); font-size: var(--tt-text-13); }
+.tt-btn--lg { height: var(--tt-size-control-lg); padding-inline: var(--tt-space-6); }
+/* Marketing CTA. Bigger and heavier than any in-product control — the page has
+   one job and the control should look like it. Not for use inside an app. */
+.tt-btn--xl {
+  height: 3.25rem;
+  padding-inline: var(--tt-space-8);
+  font-size: var(--tt-text-16);
+  font-weight: var(--tt-weight-semibold);
+  border-radius: var(--tt-radius-full);
+}
+
+/* ----------------------------------------------------------------- inputs */
+
+.tt-field { display: flex; flex-direction: column; gap: var(--tt-space-1); margin-block-end: var(--tt-space-5); }
+.tt-field > label { font-size: var(--tt-text-13); font-weight: var(--tt-weight-medium); }
+.tt-field__help { font-size: var(--tt-text-12); color: var(--tt-color-text-muted); }
+.tt-field__error { font-size: var(--tt-text-12); color: var(--tt-color-danger-text); }
+
+.tt-input, .tt-select, .tt-textarea {
+  width: 100%;
+  height: var(--tt-size-control);
+  padding-inline: var(--tt-space-3);
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border-strong);  /* 3.51:1 — WCAG 1.4.11 */
+  border-radius: var(--tt-radius-lg);
+  color: var(--tt-color-text-primary);
+  transition: border-color var(--tt-duration-fast) var(--tt-ease-standard);
+}
+.tt-textarea { height: auto; padding-block: var(--tt-space-2); resize: vertical; }
+.tt-input:hover, .tt-select:hover, .tt-textarea:hover { border-color: var(--tt-color-border-interactive); }
+.tt-input::placeholder { color: var(--tt-color-text-muted); }
+.tt-input[aria-invalid="true"] { border-color: var(--tt-color-danger); }
+.tt-input[disabled] { background: var(--tt-color-bg-muted); color: var(--tt-color-text-disabled); cursor: not-allowed; }
+
+/* ------------------------------------------------------------------ cards */
+
+/* Elevation via border + surface, never a shadow — design/spacing.md. */
+.tt-card {
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-lg);
+  padding: var(--tt-space-6);
+}
+.tt-card__title { font-size: var(--tt-text-14); font-weight: var(--tt-weight-medium); color: var(--tt-color-text-secondary); margin: 0; }
+.tt-card__value { font-size: var(--tt-text-32); line-height: var(--tt-leading-32); font-weight: var(--tt-weight-semibold); font-variant-numeric: tabular-nums; letter-spacing: var(--tt-tracking-tight); margin-block-start: var(--tt-space-2); }
+
+/* ----------------------------------------------------------------- tables */
+
+.tt-table-wrap {
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-lg);
+  overflow-x: auto;      /* the table scrolls, never the page */
+  background: var(--tt-color-surface);
+}
+.tt-table { width: 100%; border-collapse: collapse; }
+.tt-table th {
+  position: sticky;
+  top: 0;
+  background: var(--tt-color-bg-muted);
+  text-align: left;
+  font-size: var(--tt-text-12);
+  font-weight: var(--tt-weight-medium);
+  letter-spacing: var(--tt-tracking-wide);
+  text-transform: uppercase;
+  color: var(--tt-color-text-secondary);
+  padding: var(--tt-space-2) var(--tt-space-4);
+  border-block-end: 1px solid var(--tt-color-border);
+  white-space: nowrap;
+}
+.tt-table td {
+  padding: var(--tt-space-3) var(--tt-space-4);
+  font-size: var(--tt-text-13);
+  border-block-start: 1px solid var(--tt-color-border);
+  height: var(--tt-size-row);
+}
+.tt-table tbody tr:hover { background: var(--tt-color-surface-hover); }
+.tt-table .tt-num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --------------------------------------------------------- status, badges */
+
+.tt-status { display: inline-flex; align-items: center; gap: var(--tt-space-1); font-size: var(--tt-text-13); white-space: nowrap; }
+.tt-status::before { content: ""; width: 6px; height: 6px; border-radius: var(--tt-radius-full); background: currentColor; flex: none; }
+/* Colour is never the only signal — the dot plus the text label carry it. */
+.tt-status--success { color: var(--tt-color-success-text); }
+.tt-status--warning { color: var(--tt-color-warning-text); }
+.tt-status--danger  { color: var(--tt-color-danger-text); }
+.tt-status--neutral { color: var(--tt-color-text-muted); }
+
+.tt-badge {
+  display: inline-block;
+  padding: 2px var(--tt-space-2);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-sm);
+  background: var(--tt-color-bg-muted);
+  font-size: var(--tt-text-12);
+  font-weight: var(--tt-weight-medium);
+  color: var(--tt-color-text-secondary);
+}
+
+/* --------------------------------------------------------------- callouts */
+
+.tt-callout {
+  display: flex;
+  gap: var(--tt-space-3);
+  padding: var(--tt-space-4);
+  border: 1px solid var(--tt-color-border);
+  border-inline-start: 3px solid var(--tt-color-text-muted);
+  border-radius: var(--tt-radius-lg);
+  background: var(--tt-color-bg-subtle);
+  font-size: var(--tt-text-14);
+  margin-block: var(--tt-space-6);
+}
+.tt-callout__icon { flex: none; font-weight: var(--tt-weight-semibold); }
+.tt-callout--tip     { border-inline-start-color: var(--tt-color-accent);  background: var(--tt-color-accent-bg);  border-color: var(--tt-color-accent-border); }
+.tt-callout--warning { border-inline-start-color: var(--tt-color-warning); background: var(--tt-color-warning-bg); border-color: var(--tt-color-warning-border); }
+.tt-callout--danger  { border-inline-start-color: var(--tt-color-danger);  background: var(--tt-color-danger-bg);  border-color: var(--tt-color-danger-border); }
+.tt-callout--warning .tt-callout__icon { color: var(--tt-color-warning-text); }
+.tt-callout--danger  .tt-callout__icon { color: var(--tt-color-danger-text); }
+
+/* ------------------------------------------------------------ code blocks */
+
+.tt-code {
+  position: relative;
+  background: var(--tt-color-bg-muted);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-md);
+  padding: var(--tt-space-4);
+  overflow-x: auto;                       /* the block scrolls, not the page */
+  font-family: var(--tt-font-mono);
+  font-size: var(--tt-text-13);
+  line-height: 1.6;
+  max-width: var(--tt-layout-measure-wide);
+}
+.tt-code__copy {
+  position: absolute;
+  top: var(--tt-space-2);
+  right: var(--tt-space-2);
+}
+
+/* ------------------------------------------------------------ before/after */
+
+/* Two columns: the world without the product, and with it. Earns its colour —
+   the red/green split IS the information, not decoration. Never colour alone:
+   each row carries a ✕ or ✓ glyph and the column has a text heading.
+   See design/components.md. */
+.tt-ba { display: grid; gap: var(--tt-space-4); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.tt-ba__col {
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-lg);
+  padding: var(--tt-space-6);
+}
+.tt-ba__col h3 { margin: 0 0 var(--tt-space-4); font-size: var(--tt-text-18); }
+.tt-ba__col--before h3 { color: var(--tt-color-text-muted); }
+.tt-ba__col--after  h3 { color: var(--tt-color-success-text); }
+.tt-ba__col--after { border-color: var(--tt-color-success-border); }
+.tt-ba ul { list-style: none; margin: 0; padding: 0; }
+.tt-ba li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: var(--tt-space-3);
+  align-items: start;
+  margin-block-end: var(--tt-space-3);
+  font-size: var(--tt-text-16);
+}
+.tt-ba li::before { font-weight: var(--tt-weight-semibold); line-height: inherit; }
+.tt-ba__col--before li::before { content: "\2715"; color: var(--tt-color-text-muted); }
+.tt-ba__col--after  li::before { content: "\2713"; color: var(--tt-color-success); }
+
+/* ---------------------------------------------------------- data & sparks */
+
+/* A sparkline is context, not a chart: no axes, no labels, no tooltip. It
+   answers "which way is this going" in the space a number already occupies.
+   Inline SVG with currentColor so it themes for free. */
+.tt-spark { display: block; width: 100%; height: 40px; overflow: visible; }
+.tt-spark__area { fill: currentColor; opacity: 0.10; }
+.tt-spark__line { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+.tt-card--data { position: relative; overflow: hidden; padding-block-end: 0; }
+.tt-card--data .tt-spark { margin-block-start: var(--tt-space-4); }
+.tt-data-1 { color: var(--tt-color-data-1); }
+.tt-data-2 { color: var(--tt-color-data-2); }
+.tt-data-3 { color: var(--tt-color-data-3); }
+.tt-data-4 { color: var(--tt-color-data-4); }
+.tt-data-5 { color: var(--tt-color-data-5); }
+
+/* Delta indicator. Arrow glyph + sign + value — never colour alone. */
+.tt-delta { display: inline-flex; align-items: center; gap: 4px; font-size: var(--tt-text-13); font-variant-numeric: tabular-nums; }
+.tt-delta--up   { color: var(--tt-color-success-text); }
+.tt-delta--down { color: var(--tt-color-danger-text); }
+.tt-delta--flat { color: var(--tt-color-text-muted); }
+
+/* ----------------------------------------------------------------- icons */
+
+/* Inline SVG only, stroke 1.5, currentColor, no icon library — a dependency
+   for shapes is a dependency we'd carry for a decade. */
+.tt-icon { width: var(--tt-size-icon); height: var(--tt-size-icon); flex: none; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tt-icon--sm { width: var(--tt-size-icon-sm); height: var(--tt-size-icon-sm); }
+
+/* Tinted icon tile. The only decorative colour in the system, and it's capped:
+   one per card, always paired with a text label. */
+.tt-icon-tile {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; flex: none;
+  border-radius: var(--tt-radius-md);
+  background: var(--tt-color-accent-bg);
+  color: var(--tt-color-accent);
+}
+.tt-icon-tile--success { background: var(--tt-color-success-bg); color: var(--tt-color-success-text); }
+.tt-icon-tile--warning { background: var(--tt-color-warning-bg); color: var(--tt-color-warning-text); }
+.tt-icon-tile--danger  { background: var(--tt-color-danger-bg);  color: var(--tt-color-danger-text); }
+
+/* ------------------------------------------------------- teams & identity */
+
+.tt-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.5rem; height: 1.5rem; flex: none;
+  border-radius: var(--tt-radius-full);
+  background: var(--tt-color-bg-muted);
+  border: 1px solid var(--tt-color-border);
+  font-size: var(--tt-text-12); font-weight: var(--tt-weight-medium);
+  color: var(--tt-color-text-secondary);
+}
+.tt-avatars { display: inline-flex; }
+.tt-avatars .tt-avatar + .tt-avatar { margin-inline-start: -6px; }
+
+.tt-switcher {
+  display: inline-flex; align-items: center; gap: var(--tt-space-2);
+  height: var(--tt-size-control); padding-inline: var(--tt-space-3);
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border-strong);
+  border-radius: var(--tt-radius-md);
+  font-size: var(--tt-text-13); font-weight: var(--tt-weight-medium);
+  cursor: pointer; width: 100%;
+}
+.tt-switcher:hover { border-color: var(--tt-color-border-interactive); }
+
+/* NO SECTION EYEBROWS. Removed deliberately — see design/components.md.
+   Small uppercase labels above headings read as a template, and the heading
+   should be able to carry its own section. Don't reintroduce them. */
+
+/* -------------------------------------------------------------- spec sheet */
+
+/* Evidence as a datasheet: label, value, source. Left-aligned rows with
+   hairlines, the way a component spec or a benchmark table is written.
+
+   Why this instead of a centred grid of big numbers: a stat grid is the most
+   generic marketing block there is, and it asks you to admire the numbers.
+   A datasheet asks you to check them — which is the actual claim
+   (brand/principles.md §1). It is also the format the audience already reads
+   without being taught anything. */
+.tt-spec { border-block-start: 1px solid var(--tt-color-border); }
+.tt-spec__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) auto;
+  gap: var(--tt-space-4);
+  align-items: baseline;
+  padding-block: var(--tt-space-5);
+  border-block-end: 1px solid var(--tt-color-border);
+}
+.tt-spec__label { color: var(--tt-color-text-secondary); font-size: var(--tt-text-14); }
+.tt-spec__value {
+  /* Sans, lining, tabular. NEVER the serif — old-style figures drop below the
+     baseline and a column of them cannot be compared, which defeats the point
+     of putting a number on the page. */
+  font-family: var(--tt-font-sans);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: var(--tt-text-26);
+  font-weight: var(--tt-weight-semibold);
+  letter-spacing: var(--tt-tracking-tight);
+  color: var(--tt-color-text-primary);
+}
+.tt-spec__value small { display: block; font-size: var(--tt-text-12); font-weight: var(--tt-weight-regular); letter-spacing: 0; }
+.tt-spec__src { justify-self: end; font-size: var(--tt-text-13); white-space: nowrap; }
+@media (max-width: 700px) {
+  .tt-spec__row { grid-template-columns: 1fr auto; }
+  .tt-spec__label { grid-column: 1 / -1; }
+}
+
+/* ------------------------------------------------------- expandable detail */
+
+/* A summary card that opens its full detail in a dialog. Lets a features
+   section stay scannable while the depth is one click away.
+
+   SEO: the detail content is IN THE DOM at render time, never fetched on open.
+   A crawler reads the whole thing whether the dialog is opened or not, so this
+   costs nothing in indexing — the usual "modals are bad for SEO" problem is
+   really "content that doesn't exist until JS fetches it is bad for SEO".
+   Each dialog is also addressable by #id, so every detail has a real URL. */
+.tt-detail { display: contents; }
+.tt-detail__more {
+  display: inline-flex; align-items: center; gap: var(--tt-space-1);
+  margin-block-start: var(--tt-space-4);
+  background: none; border: 0; padding: 0;
+  color: var(--tt-color-accent);
+  font-size: var(--tt-text-14); font-weight: var(--tt-weight-medium);
+  cursor: pointer;
+}
+.tt-detail__more:hover { color: var(--tt-color-accent-hover); }
+
+dialog.tt-dialog {
+  width: min(46rem, calc(100vw - var(--tt-space-8)));
+  padding: var(--tt-space-10);
+  border: 1px solid var(--tt-color-border);
+  border-radius: var(--tt-radius-lg);
+  background: var(--tt-color-bg);
+  color: var(--tt-color-text-primary);
+  box-shadow: var(--tt-shadow-overlay-lg);
+}
+dialog.tt-dialog::backdrop { background: var(--tt-color-overlay-scrim); }
+.tt-dialog__close {
+  position: absolute; top: var(--tt-space-4); right: var(--tt-space-4);
+}
+.tt-dialog h3 { margin-block-start: 0; }
+/* No entrance animation. The dialog is a state change, and 250ms of scale-in
+   on every open is 250ms of nothing, every time. */
+
+/* ---------------------------------------------------------------- accordion */
+
+.tt-faq { border-block-start: 1px solid var(--tt-color-border); max-width: var(--tt-layout-measure-wide); }
+.tt-faq details { border-block-end: 1px solid var(--tt-color-border); }
+.tt-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tt-space-4);
+  padding-block: var(--tt-space-4);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--tt-text-18);
+  font-weight: var(--tt-weight-medium);
+}
+.tt-faq summary::-webkit-details-marker { display: none; }
+.tt-faq summary:hover { color: var(--tt-color-accent); }
+.tt-faq summary .tt-icon { transition: transform var(--tt-duration-fast) var(--tt-ease-standard); }
+.tt-faq details[open] summary .tt-icon { transform: rotate(45deg); }
+.tt-faq__answer { padding-block-end: var(--tt-space-5); max-width: var(--tt-layout-measure); color: var(--tt-color-text-secondary); }
+.tt-faq__answer > :last-child { margin-block-end: 0; }
+
+/* ------------------------------------------------------------ empty state */
+
+.tt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tt-space-2);
+  padding: var(--tt-space-16) var(--tt-space-6);
+  text-align: center;
+  border: 1px dashed var(--tt-color-border-strong);
+  border-radius: var(--tt-radius-md);
+}
+.tt-empty h3 { margin: 0; font-size: var(--tt-text-16); }
+.tt-empty p  { margin: 0; color: var(--tt-color-text-muted); max-width: 44ch; }
+.tt-empty .tt-btn { margin-block-start: var(--tt-space-4); }
+
+/* ---------------------------------------------------------------- layout */
+
+.tt-container { max-width: var(--tt-layout-content-max); margin-inline: auto; padding-inline: var(--tt-space-6); }
+.tt-stack > * + * { margin-block-start: var(--tt-space-4); }
+.tt-row { display: flex; align-items: center; gap: var(--tt-space-3); }
+.tt-row--between { justify-content: space-between; }
+.tt-grid { display: grid; gap: var(--tt-space-4); }
+
+.tt-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tt-space-4);
+  height: 56px;
+  padding-inline: var(--tt-space-6);
+  border-block-end: 1px solid var(--tt-color-border);
+  background: var(--tt-color-surface);
+}
+
+/* Marketing nav. Links get real hit areas and a hover surface — a bare row of
+   text links reads as an afterthought and is a poor touch target. */
+/* Three columns: mark left, links optically centred, actions right. A single
+   flex row pushes everything to the edges and reads as a toolbar; centring the
+   links is most of what makes a nav look composed rather than assembled. */
+.tt-navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--tt-space-4);
+}
+.tt-navbar__actions { display: flex; align-items: center; gap: var(--tt-space-2); justify-self: end; }
+@media (max-width: 860px) {
+  .tt-navbar { grid-template-columns: 1fr auto; }
+  .tt-navbar > .tt-nav { display: none; }
+}
+
+/* Docked state. Applied by the observer below — a state change, which is the
+   one category of motion this system allows (design/motion.md). Nothing is
+   scroll-driven: no parallax, no reveal, no scrolljacking. */
+.tt-dock {
+  position: sticky;
+  top: 0;
+  z-index: var(--tt-z-sticky);
+  background: transparent;
+  border-block-end: 1px solid transparent;
+  transition: background-color var(--tt-duration-base) var(--tt-ease-standard),
+              border-color     var(--tt-duration-base) var(--tt-ease-standard);
+}
+.tt-dock[data-docked] {
+  background: var(--tt-color-canvas);
+  border-block-end-color: var(--tt-color-canvas-border);
+}
+
+.tt-nav { display: flex; align-items: center; gap: var(--tt-space-1); }
+/* :not(.tt-btn) matters. Without it this rule outranks .tt-btn--primary on
+   specificity (0,1,1 vs 0,1,0) and repaints button labels with the nav link
+   colour — which is how you end up with grey text on an ink button. */
+.tt-nav a:not(.tt-btn) {
+  padding: var(--tt-space-2) var(--tt-space-3);
+  border-radius: var(--tt-radius-md);
+  color: var(--tt-color-text-secondary);
+  font-size: var(--tt-text-14);
+  font-weight: var(--tt-weight-medium);
+  text-decoration: none;
+}
+.tt-nav a:not(.tt-btn):hover { background: var(--tt-color-surface-hover); color: var(--tt-color-text-primary); }
+.tt-nav a:not(.tt-btn)[aria-current] { color: var(--tt-color-text-primary); }
+
+/* Collapsible nav, no JavaScript. <details> gives us the disclosure, keyboard
+   support, and correct semantics for free — see engineering/architecture.md §2. */
+.tt-disclose > summary {
+  display: flex; align-items: center; gap: var(--tt-space-2);
+  height: var(--tt-size-control);
+  padding-inline: var(--tt-space-2);
+  border-radius: var(--tt-radius-md);
+  cursor: pointer;
+  font-size: var(--tt-text-14); font-weight: var(--tt-weight-medium);
+  list-style: none;
+}
+.tt-disclose > summary::-webkit-details-marker { display: none; }
+.tt-disclose > summary:hover { background: var(--tt-color-surface-hover); }
+.tt-disclose > summary .tt-icon { transition: transform var(--tt-duration-fast) var(--tt-ease-standard); }
+.tt-disclose[open] > summary .tt-icon { transform: rotate(90deg); }
+
+@media (min-width: 800px) {
+  /* Above the breakpoint the nav is always shown and the trigger disappears.
+     Two overrides because browsers hide closed <details> content two different
+     ways: older engines via `display` on the children, Chrome 131+ via the
+     ::details-content pseudo-element. Both are needed. */
+  .tt-disclose > summary { display: none; }
+  .tt-disclose > .tt-disclose__body { display: block; }
+  .tt-disclose::details-content { content-visibility: visible; block-size: auto; }
+}
+
+.tt-skip {
+  position: absolute;
+  left: -9999px;
+}
+.tt-skip:focus {
+  left: var(--tt-space-4);
+  top: var(--tt-space-4);
+  z-index: var(--tt-z-toast);
+  background: var(--tt-color-surface);
+  border: 1px solid var(--tt-color-border-strong);
+  border-radius: var(--tt-radius-md);
+  padding: var(--tt-space-2) var(--tt-space-3);
+}

@@ -1,0 +1,30 @@
+{
+  "name": "actions-runner-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shows the status of every self-hosted GitHub Actions runner you administer.",
+  "type": "module",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc",
+    "lint": "oxlint --deny-warnings src test public",
+    "format": "oxfmt src test public/refresh.js public/dashboard.css",
+    "format:check": "oxfmt --check src test public/refresh.js public/dashboard.css",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.0.2"
+  }
+}

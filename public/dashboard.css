@@ -1,0 +1,68 @@
+/* Page layout only. Colours, type and controls come from tokens.css and components.css. */
+body {
+  background: var(--tt-color-bg-subtle);
+}
+
+.page {
+  max-width: var(--tt-layout-content-max);
+  margin-inline: auto;
+  padding: var(--tt-space-6) var(--tt-space-4);
+}
+
+.page h1 {
+  font-size: var(--tt-text-21);
+  line-height: var(--tt-leading-21);
+}
+
+.page .tt-callout {
+  margin-block-end: var(--tt-space-4);
+}
+
+.page .tt-callout[hidden] {
+  display: none;
+}
+
+.page .tt-empty h2 {
+  margin: 0;
+  font-size: var(--tt-text-16);
+  line-height: var(--tt-leading-16);
+}
+
+.summary {
+  grid-template-columns: repeat(4, 1fr);
+  margin-block-end: var(--tt-space-4);
+}
+
+.summary a {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.summary a:hover {
+  background: var(--tt-color-surface-hover);
+}
+
+.summary a[aria-current] {
+  border-color: var(--tt-color-accent);
+}
+
+.summary .tt-card__value {
+  color: var(--tt-color-text-primary);
+}
+
+.page .tt-table td {
+  white-space: nowrap;
+}
+
+.footnote {
+  margin-block-start: var(--tt-space-3);
+  color: var(--tt-color-text-muted);
+  font-size: var(--tt-text-13);
+}
+
+@media (max-width: 640px) {
+  .summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
