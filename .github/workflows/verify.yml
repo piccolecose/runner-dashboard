@@ -1,0 +1,30 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+  container:
+    runs-on: ubuntu-latest
+    env:
+      # The server must start and explain a rejected token without a real one.
+      GITHUB_TOKEN: invalid
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --detach --wait --wait-timeout 120
+      - run: curl --fail --silent --show-error http://localhost:8080/ | grep "actions runner dashboard"
+      - if: failure()
+        run: docker compose logs

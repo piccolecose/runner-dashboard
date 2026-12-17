@@ -1,0 +1,21 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      # The dashboard has no login. Keep it on this machine, or put a proxy that
+      # asks for one in front of it.
+      - "127.0.0.1:8080:8080"
+    environment:
+      GITHUB_TOKEN: "${GITHUB_TOKEN:?Set GITHUB_TOKEN. See README.md for the scopes it needs.}"
+      REFRESH_SECONDS: "${REFRESH_SECONDS:-30}"
+      SCAN_MINUTES: "${SCAN_MINUTES:-15}"
+      EXCLUDED_OWNERS: "${EXCLUDED_OWNERS:-}"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
