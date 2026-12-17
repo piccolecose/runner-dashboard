@@ -17,14 +17,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
-  container:
+  self-host:
     runs-on: ubuntu-latest
     env:
       # The server must start and explain a rejected token without a real one.
       GITHUB_TOKEN: invalid
     steps:
       - uses: actions/checkout@v4
-      - run: docker compose up --detach --wait --wait-timeout 120
-      - run: curl --fail --silent --show-error http://localhost:8080/ | grep "actions runner dashboard"
+      - run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: The page explains the rejected token
+        run: curl --fail --silent --show-error http://localhost:8080/ | grep "GitHub rejected the token"
       - if: failure()
         run: docker compose logs

@@ -1,0 +1,25 @@
+name: Bug report
+description: The dashboard shows something wrong, or does not start.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The image tag or commit you run.
+      placeholder: ghcr.io/piccolecose/runner-dashboard:0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: How you run it
+      options: [Docker or Podman Compose, Container without Compose, Node from source, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: What you did, what you expected, what happened
+      description: Include the error code from the page, such as E_SCAN_FAILED, and the server log lines around it. Remove tokens and private names.
+    validations:
+      required: true

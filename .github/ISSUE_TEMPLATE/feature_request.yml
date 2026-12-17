@@ -1,0 +1,10 @@
+name: Feature request
+description: Suggest a change. Please open this before writing a pull request.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to find out or do, and why the dashboard does not help today.
+    validations:
+      required: true

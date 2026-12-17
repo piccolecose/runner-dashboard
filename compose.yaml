@@ -1,17 +1,19 @@
 services:
   dashboard:
+    image: ghcr.io/piccolecose/runner-dashboard:latest
     build:
       context: .
       dockerfile: Containerfile
     ports:
       # The dashboard has no login. Keep it on this machine, or put a proxy that
-      # asks for one in front of it.
+      # asks for one in front of it. See docs/deployment.md.
       - "127.0.0.1:8080:8080"
     environment:
-      GITHUB_TOKEN: "${GITHUB_TOKEN:?Set GITHUB_TOKEN. See README.md for the scopes it needs.}"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:?Set GITHUB_TOKEN in .env. See README.md for the scopes it needs.}"
+      OWNERS: "${OWNERS:-}"
       REFRESH_SECONDS: "${REFRESH_SECONDS:-30}"
       SCAN_MINUTES: "${SCAN_MINUTES:-15}"
-      EXCLUDED_OWNERS: "${EXCLUDED_OWNERS:-}"
+      TZ: "${TZ:-UTC}"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
       interval: 10s
