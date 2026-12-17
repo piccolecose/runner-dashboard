@@ -28,16 +28,19 @@ export class GitHubClient {
     this.#now = now;
   }
 
-  /** Reads every page of a list. `key` names the array when GitHub wraps it in an object. */
-  async list<Item>(path: string, key?: string): Promise<Item[]> {
+  /**
+   * Reads a list, following pages up to `pageLimit`. `key` names the array when GitHub
+   * wraps it in an object.
+   */
+  async list<Item>(path: string, key?: string, pageLimit = Infinity): Promise<Item[]> {
     const separator = path.includes("?") ? "&" : "?";
     let url: string | null = `${API}${path}${separator}per_page=100`;
     const items: Item[] = [];
-    while (url) {
-      const page: CachedPage = await this.#read(url);
-      const body = page.body as Record<string, Item[]> & Item[];
+    for (let page = 0; url && page < pageLimit; page += 1) {
+      const answer: CachedPage = await this.#read(url);
+      const body = answer.body as Record<string, Item[]> & Item[];
       items.push(...((key ? body[key] : body) as Item[]));
-      url = page.next;
+      url = answer.next;
     }
     return items;
   }

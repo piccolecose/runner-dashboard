@@ -4,7 +4,8 @@ export type Configuration = {
   port: number;
   refreshSeconds: number;
   scanMinutes: number;
-  excludedOwners: string[];
+  /** Lower-case logins of the users and organizations to include. Empty includes all. */
+  owners: string[];
 };
 
 export class ConfigurationError extends Error {}
@@ -24,7 +25,7 @@ export function readConfiguration(environment: NodeJS.ProcessEnv): Configuration
     port: readInteger(environment, "PORT", 8080, 1, 65535),
     refreshSeconds: readInteger(environment, "REFRESH_SECONDS", 30, 5, 3600),
     scanMinutes: readInteger(environment, "SCAN_MINUTES", 15, 5, 1440),
-    excludedOwners: (environment.EXCLUDED_OWNERS ?? "")
+    owners: (environment.OWNERS ?? "")
       .split(",")
       .map((owner) => owner.trim().toLowerCase())
       .filter(Boolean),

@@ -1,8 +1,13 @@
 {
-  "name": "actions-runner-dashboard",
+  "name": "runner-dashboard",
   "version": "0.1.0",
   "private": true,
-  "description": "Shows the status of every self-hosted GitHub Actions runner you administer.",
+  "description": "Shows every self-hosted GitHub Actions runner you administer and what each one is doing.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/piccolecose/runner-dashboard.git"
+  },
   "type": "module",
   "packageManager": "pnpm@10.33.4",
   "engines": {
@@ -12,10 +17,11 @@
     "start": "node src/main.ts",
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc",
-    "lint": "oxlint --deny-warnings src test public",
-    "format": "oxfmt src test public/refresh.js public/dashboard.css",
-    "format:check": "oxfmt --check src test public/refresh.js public/dashboard.css",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
+    "lint": "oxlint --deny-warnings src test scripts public",
+    "format": "oxfmt src test scripts public/dashboard.js public/dashboard.css",
+    "format:check": "oxfmt --check src test scripts public/dashboard.js public/dashboard.css",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "screenshots": "node scripts/capture_screenshots.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.13",
@@ -25,6 +31,7 @@
     "@types/node": "^24.19.5",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
+    "playwright-core": "^1.66.0",
     "typescript": "^7.0.2"
   }
 }

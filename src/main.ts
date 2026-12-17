@@ -2,6 +2,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { serve } from "@hono/node-server";
 import { ConfigurationError, readConfiguration, type Configuration } from "./configuration.ts";
 import { GitHubClient } from "./github.ts";
+import { History } from "./history.ts";
 import { Inventory } from "./inventory.ts";
 import { createServer } from "./server.ts";
 
@@ -21,7 +22,11 @@ function loadConfiguration(): Configuration {
   }
 }
 
-async function poll(inventory: Inventory, configuration: Configuration): Promise<never> {
+async function poll(
+  inventory: Inventory,
+  history: History,
+  configuration: Configuration,
+): Promise<never> {
   let nextScan = 0;
   while (true) {
     if (Date.now() >= nextScan) {
@@ -38,6 +43,7 @@ async function poll(inventory: Inventory, configuration: Configuration): Promise
     } else {
       await inventory.refresh();
     }
+    if (inventory.scanCompletedAt) history.record(new Date(), inventory.counts());
     await wait(configuration.refreshSeconds * 1000);
   }
 }
@@ -46,10 +52,17 @@ const configuration = loadConfiguration();
 log("configuration", { ...configuration, token: "[redacted]" });
 
 const client = new GitHubClient(configuration.token);
-const inventory = new Inventory(client, configuration.excludedOwners);
+const inventory = new Inventory(client, configuration.owners);
+const history = new History();
 const listener = serve(
   {
-    fetch: createServer(inventory, client).fetch,
+    fetch: createServer({
+      inventory,
+      history,
+      client,
+      owners: configuration.owners,
+      refreshSeconds: configuration.refreshSeconds,
+    }).fetch,
     hostname: configuration.host,
     port: configuration.port,
   },
@@ -60,4 +73,4 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => listener.close(() => process.exit(0)));
 }
 
-await poll(inventory, configuration);
+await poll(inventory, history, configuration);

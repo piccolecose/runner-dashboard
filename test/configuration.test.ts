@@ -6,7 +6,7 @@ test("needs only a token", () => {
   const configuration = readConfiguration({ GITHUB_TOKEN: "token" });
   assert.equal(configuration.host, "127.0.0.1");
   assert.equal(configuration.refreshSeconds, 30);
-  assert.deepEqual(configuration.excludedOwners, []);
+  assert.deepEqual(configuration.owners, []);
 });
 
 test("rejects a missing token and a number outside its range", () => {
@@ -17,7 +17,7 @@ test("rejects a missing token and a number outside its range", () => {
   );
 });
 
-test("reads excluded owners as a list", () => {
-  const configuration = readConfiguration({ GITHUB_TOKEN: "t", EXCLUDED_OWNERS: "Acme, other," });
-  assert.deepEqual(configuration.excludedOwners, ["acme", "other"]);
+test("reads owners as a lower-case list", () => {
+  const configuration = readConfiguration({ GITHUB_TOKEN: "t", OWNERS: "Acme, other," });
+  assert.deepEqual(configuration.owners, ["acme", "other"]);
 });
